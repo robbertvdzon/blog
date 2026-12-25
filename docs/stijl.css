@@ -1,0 +1,42 @@
+:root {
+  --ink:#132d31;
+  --teal:#00675e;
+  --rust:#b64022;
+  --line:#cbd5cd;
+  font: 18px/1.68 system-ui,sans-serif;
+  color:var(--ink);
+  background:#f8f6ef;
+}
+body {width:min(1080px,90%); margin:auto}
+header,footer {display:flex; align-items:center; justify-content:space-between; gap:1em; flex-wrap:wrap; padding:24px 0; font-size:15px; font-weight:650}
+header {border-bottom:1px solid var(--line)}
+header span {margin-right:.45em; font-weight:850}
+header b, h1 em {color:var(--rust)}
+footer {margin-top:4rem; border-top:1px solid var(--line)}
+a {color:var(--teal); text-underline-offset:.2em}
+a:hover {color:var(--rust)}
+header a,.hero,.row {text-decoration:none; color:inherit}
+h1,h2,.row {font:normal clamp(30px,3vw,40px)/1.12 Georgia,serif; text-wrap:balance}
+h1 {font-size:clamp(39px,5.1vw,65px); line-height:1.04; letter-spacing:-.03em; margin:.34em 0}
+h2 {margin:1.65em 0 .55em}
+.hero {display:grid; grid-template-columns:58% 36%; gap:6%; align-items:center; padding:clamp(32px,5vw,70px) 0; border-bottom:1px solid var(--line)}
+.hero svg {width:100%}
+.hero:hover {color:inherit}
+.hero strong {color:var(--teal)}
+.hero:hover strong {text-decoration:underline}
+small {font: bold .76rem ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:.06em; color:var(--teal)}
+.row {display:block; position:relative; border-top:1px solid var(--line); padding:22px 40px 22px 0; font-size:clamp(23px,2.4vw,30px)}
+.row span {display:block; font: .9rem/1.5 system-ui,sans-serif; margin-top:.4em; color:#405858}
+.row::after {content:"↗"; position:absolute; right:4px; top:22px; color:var(--teal)}
+article {max-width:720px; margin:clamp(36px,6vw,76px) auto}
+article h1 {margin-bottom:.55em}
+.lead {font: 1.33rem/1.45 Georgia,serif; color:var(--teal)}
+pre {background:var(--ink); color:#f8f6ef; border-radius:8px; padding:1.2em; overflow:auto; font:clamp(13px,2vw,16px)/1.6 ui-monospace,Menlo,monospace}
+pre b {color:#ffd2a8}
+blockquote {margin:1.5em 0; border-left:3px solid var(--rust); padding-left:1em; font:italic 1.35rem/1.45 Georgia,serif}
+@media(max-width:720px){
+  :root {font-size:17px}
+  .hero {display:block}
+  .hero svg {display:none}
+  header {font-size:14px}
+}

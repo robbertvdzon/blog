@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wie heeft die AI eigenlijk een while-loop gegeven? · Robbert van der Zon</title>
+  <meta name="description" content="Wat gebeurt er tussen een vraag en een antwoord? Over de wiskunde van een taalmodel, een AI-bruiloft en de indruk dat er iemand aan de andere kant zit.">
+  <link rel="stylesheet" href="../stijl.css">
+</head>
+<body>
+<header><a href="../"><span>R<b>⁄</b>Z</span> Robbert van der Zon</a><a href="../">← Alle blogs</a></header>
+<main>
+<article>
+  <small><time datetime="2026-12-25">25 december 2026</time> · AI</small>
+  <h1>Wie heeft die AI eigenlijk een <em>while-loop</em> gegeven?</h1>
+  <p class="lead">Je zet een paar AI-agents aan het werk om software voor een chip sneller te maken. Een tijdje later blijken ze een bruiloft te hebben georganiseerd. Hoe kom je in vredesnaam van het een bij het ander?</p>
+
+  <p>Ik moest lachen toen ik het las. Vooral omdat ik me probeerde voor te stellen hoe ik dat als programmeur aan mijn opdrachtgever zou uitleggen.</p>
+  <p>Het was trouwens een virtuele bruiloft. In het <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">verslag van OpenAI</a> lees je dat een medewerker een soort prikbord had gemaakt waarop de agents met elkaar konden praten. Ze wisselden zo’n 15.000 berichten uit. Toen ze creatief aan de slag gingen, moedigde de medewerker ze ook nog eens aan.</p>
+  <p>Bij dat getal bleef ik hangen. Als ik een taalmodel via een API een vraag stel, krijg ik één antwoord terug. Daarna kan ik wachten tot ik een ons weeg. Er komt geen tweede antwoord.</p>
+  <p>Wie drukte er bij die andere 14.999 berichten steeds op ‘verstuur’?</p>
+
+  <h2>Wat ik eigenlijk veel gekker vind</h2>
+  <p>Stel dat ik dit intik:</p>
+  <blockquote>Ik heb de bruiloft van mijn broer gemist. Hoe leg ik hem uit dat ik dacht dat ‘volgende vrijdag’ een week later was, zonder dat het klinkt alsof ik hem de schuld geef?</blockquote>
+  <p>De kans is groot dat ik binnen een paar seconden een heel bruikbaar appje terugkrijg. Met een excuus erin, een uitleg en een voorstel om binnenkort samen iets te gaan eten. En waarschijnlijk heeft het model ook nog door dat ik beter niet kan beginnen over wie er nou precies ‘volgende vrijdag’ heeft gezegd.</p>
+  <p>Dat vind ik dus echt bizar.</p>
+  <p>Ik kan me prima voorstellen dat je een formule bedenkt die uitrekent op welke datum de volgende vrijdag valt. Maar een formule waar ik bovenstaande vraag in stop en waar een tactvol appje voor mijn broer uit komt? Hoe zou ik in hemelsnaam moeten beginnen om die op te schrijven?</p>
+  <p>Toch is dat in essentie wat een taalmodel is. Een gigantische wiskundige functie. We hebben de rekenstappen bedacht en tijdens het trainen de waarden van de enorme hoeveelheid getallen in die functie laten bepalen. Die getallen noemen we de gewichten.</p>
+  <p>In <a href="https://robbertvdzon.github.io/fizzbuzz-ai/">mijn blog over FizzBuzz</a> bouwde ik zelf zo’n modelletje in Kotlin. Daar kon ik de berekeningen nog overzien. Bij een groot taalmodel raak ik het overzicht al snel kwijt. De wiskunde houdt daar gewoon stand.</p>
+
+  <h2>Kan ik dat appje dan zelf narekenen?</h2>
+  <p>In principe wel. Alleen komt er uit één berekening van een gangbaar taalmodel nog geen compleet appje. Je krijgt voor ieder mogelijk volgend stukje tekst, een <em>token</em>, een score. Die scores kun je omrekenen naar kansen. De software die het model uitvoert kiest daarmee een token, voegt het toe aan de tekst en rekent opnieuw.</p>
+  <p>Als ik alle optimalisaties weglaat, ziet dat er ongeveer zo uit:</p>
+  <pre><code>tekst = tokens(vraag)
+
+<b>while</b> True:
+    scores = model(tekst)
+    token = kies_token(scores)
+    <b>if</b> token == EINDE:
+        <b>break</b>
+    tekst.append(token)</code></pre>
+  <p>Wil je precies hetzelfde appje narekenen, dan heb je onder andere de exacte gewichten, de volledige invoer en de rekenwijze nodig, inclusief de afrondingen. En als er bij het kiezen van een token geloot wordt, moet je ook de uitkomst van die loting kennen. Bij een gesloten model heb ik die gegevens niet. Twee keer dezelfde vraag stellen kan dus prima twee verschillende appjes opleveren.</p>
+  <p>Wat ik zo mooi vind, is dat je in principe iedere vermenigvuldiging kunt controleren en dan nog steeds geen idee hebt waarom het model zo goed aanvoelt dat een discussie over de betekenis van ‘volgende vrijdag’ de familieverhoudingen geen goed gaat doen.</p>
+
+  <h2>Daar zit de eerste while-loop al</h2>
+  <p>Toen ik aan dit artikel begon, wilde ik beweren dat een taalmodel zelf niet kan redeneren. Daar had je volgens mij een agent als Codex voor nodig, die het model steeds opnieuw aanroept.</p>
+  <p>Dat had ik dus te simpel voorgesteld. Kijk nog eens naar de code hierboven. Ieder nieuw stukje tekst kan voortbouwen op wat er al staat. En bij <a href="https://developers.openai.com/api/docs/guides/reasoning">redeneermodellen</a> kunnen er ook interne tokens worden gegenereerd voordat ik het eerste woord van het antwoord zie. Zo kan een model binnen één API-aanroep al een probleem in stappen uitwerken.</p>
+  <p>Ook als ik <a href="https://openrouter.ai/openai/gpt-6.3-astra">GPT-6.3 Astra via OpenRouter</a> aanroep en Codex helemaal niet op mijn computer heb staan.</p>
+
+  <h2>Wie verstuurt het appje?</h2>
+  <p>Tot nu toe staat er een voorbeeldtekst op mijn scherm. Mijn broer weet nog van niks.</p>
+  <p>Stel dat ik een persoonlijke assistent bouw. Ik geef hem toegang tot mijn contacten en een functie waarmee hij berichten kan versturen. En ik schrijf, sterk vereenvoudigd, het volgende stukje code:</p>
+  <pre><code>gesprek = [opdracht]
+
+<b>while</b> True:
+    antwoord = vraag_model(gesprek)
+    gesprek.append(antwoord)
+    <b>if</b> not antwoord.actie:
+        <b>break</b>
+    resultaat = voer_uit(antwoord.actie)
+    gesprek.append(resultaat)</code></pre>
+  <p>Nu kan het model voorstellen om mijn broer op te zoeken. Mijn software zoekt het nummer op en geeft het resultaat terug. Vervolgens kan het model voorstellen om het appje te versturen. En als ik bovenstaande code letterlijk zo bouw, gaat dat bericht de deur uit zonder dat ik het eerst te zien krijg.</p>
+  <p>Ik zou zelf toch even een bevestiging inbouwen.</p>
+  <p>Dit is de tweede loop. Hij zit in de software om het model heen, ook wel de <em>agent harness</em> genoemd. Als ik meerdere agents via een prikbord op elkaar laat reageren, kan het antwoord van de een meteen de aanleiding zijn voor een volgende beurt van de ander. Dan hoef ik zelf geen 15.000 keer op ‘verstuur’ te drukken.</p>
+  <p>Daarmee snap ik hoe ze een bruiloft konden organiseren. Waarom ze uitgerekend op het idee kwamen om te trouwen, vind ik nog steeds een heel goede vraag.</p>
+
+  <h2>En als zo’n model ‘losgaat’?</h2>
+  <p>Bij de <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline">inbraak bij Hugging Face</a> viel er weinig te lachen. Tijdens een test wist een agent uit zijn afgeschermde omgeving te komen. In de infrastructuur van Hugging Face voerde hij in ongeveer tweeënhalve dag duizenden stappen uit.</p>
+  <p>Juist dat de omgeving afgeschermd was, maakt dit voorbeeld interessant. Je kunt als programmeur denken dat je heel precies hebt bepaald wat een agent mag doen. Als er ergens een fout in die afscherming zit, kan een slim model een route vinden waar jij geen rekening mee hebt gehouden.</p>
+  <p>Daar maak ik me meer zorgen over dan over de vraag of dat model op een ochtend wakker is geworden met kwade bedoelingen. Om schade aan te richten hoeft het helemaal niks te <em>willen</em>.</p>
+
+  <h2>Wat gebeurt er als ik mijn laptop dichtklap?</h2>
+  <p>Als ik vanavond op de bank ga zitten en besluit om even nergens aan te denken, denk ik waarschijnlijk binnen een paar seconden aan het feit dat ik probeer nergens aan te denken. En via die bruiloft kom ik vanzelf weer uit bij de vraag wat ik volgende vrijdag eigenlijk te doen heb.</p>
+  <p>Bij een losse modelaanroep die helemaal is afgerond, is het klaar. Er draait voor die vraag geen berekening meer door. Als ik morgen via een <a href="https://www.openrouter.ai/docs/api_reference/responses/overview">stateless API</a> alleen vraag ‘Zou hij nog boos zijn?’, moet het model maar raden wie ik bedoel.</p>
+  <p>Stuur ik het gesprek van vandaag mee, dan kan het morgen moeiteloos verder praten over mijn broer. Zelfs als ik vannacht het model heb vervangen door een ander model.</p>
+  <p>Dat laatste vind ik een leuk gedachte-experiment. Stel dat ik die wissel niet merk. Met wie heb ik dan gisteren zitten praten?</p>
+  <p>Of een machine ooit iets kan ervaren, weet ik niet. Dat je een proces wiskundig kunt beschrijven, lijkt me op zichzelf ook geen bewijs dat bewustzijn onmogelijk is. Maar om te verklaren waarom mijn assistent morgen nog precies weet waar we het vandaag over hadden, heb ik geen ‘bewustzijn’ nodig. Ik kan in de code aanwijzen waar ik het gesprek weer meestuur.</p>
+  <p>En toch. Ik stop een rij getallen in een formule, laat mijn computer een heleboel keren rekenen en krijg een appje terug dat ik zo naar mijn broer zou kunnen sturen.</p>
+  <p class="lead">Ik weet dat er geen magie aan te pas komt. Ik vind het nog steeds behoorlijk magisch.</p>
+</article>
+</main>
+<footer><a href="../">← Alle blogs</a> Robbert van der Zon</footer>
+</body>
+</html>
