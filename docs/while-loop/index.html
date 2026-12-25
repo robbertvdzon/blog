@@ -81,9 +81,51 @@
   <p>Een los taalmodel dat alleen tekst teruggeeft, kan wel een opdracht voor een andere agent formuleren. Om die opdracht bij de andere agent te krijgen, moet iemand of een programma die opdracht doorgeven. In mijn voorbeeld bepaalt het model wat er in het bericht staat en naar wie het gaat. Mijn code zorgt dat het ook echt wordt verstuurd.</p>
   <p>Daarmee is het model nog niet ongevaarlijk. Een verkeerd advies kan al schade aanrichten als ik het opvolg. En als ik het model laat kiezen wie een bericht ontvangt, maakt het nogal wat uit hoe goed het onderscheid weet te maken tussen een bericht voor mij en een bericht voor al mijn contacten.</p>
 
+  <section id="stoppen">
+    <h2>Kunnen we die while-loop dan niet gewoon stoppen?</h2>
+    <p>Als ik lees dat we op een dag de controle over AI zouden kunnen verliezen, zie ik in gedachten die paar regels code weer voor me. Ik heb die loop er zelf in gezet. Ik kan hem er toch ook weer uit halen?</p>
+    <p>Ik kan na tien keer ophouden. Ik kan het proces na een minuut door een ander programma laten beëindigen. En ik kan vóór iedere actie controleren of het nog wel goed gaat. Dat laatste lijkt me het handigst.</p>
+    <pre><code><b>while</b> not gestopt():
+    actie = bedenk_volgende_actie(gesprek)
+    <b>if</b> is_gevaarlijk(actie):
+        <b>break</b>
+    gesprek.append(voer_uit(actie))</code></pre>
+    <p>Zo. Probleem opgelost. Nu alleen nog even <code>is_gevaarlijk()</code> schrijven.</p>
+    <p>Mag mijn assistent mij een bericht sturen? Ja, daar had ik hem voor gebouwd. Mag hij me ’s nachts om drie uur wakker maken? Liever niet. Ook niet als ik de eerste trein naar Schiphol moet halen en die vannacht blijkt te zijn uitgevallen?</p>
+    <p>En dan heb ik het nog maar over een berichtje. Stel dat ik een programmeeragent vraag mijn applicatie sneller te maken. Hij vindt een controle die bij ieder verzoek opnieuw wordt uitgevoerd. Hij haalt die weg, alle tests slagen en de applicatie is inderdaad een stuk sneller. Pas een week later meldt een klant dat hij nu ook de facturen van zijn buurman kan zien.</p>
+    <p>Op welk moment had mijn programma op <code>break</code> moeten uitkomen? En wat heb ik er een week later nog aan dat ik die loop kan stoppen? De klant heeft de facturen al gezien. Een opdracht die de agent intussen aan een ander systeem heeft gegeven, kan daar bovendien gewoon doorlopen.</p>
+  </section>
+
+  <section id="rechten">
+    <h2>Waarom mag die agent eigenlijk bij mijn klanten?</h2>
+    <p>Nu ik dit voorbeeld opschrijf, valt me iets op. Ik vroeg de agent om mijn code sneller te maken. Wie heeft hem toestemming gegeven om de nieuwe versie ook meteen bij mijn klanten te installeren?</p>
+    <p>Ik kan hem in een aparte testomgeving laten werken, met fictieve facturen. Ik kan hem alleen een wijziging laten voorstellen. En ik kan zorgen dat alleen iemand anders die wijziging in productie kan zetten. Voor die laatste regel hoef ik helemaal niet te kunnen beoordelen of de gewijzigde code deugt. Ik geef de agent simpelweg de sleutel niet.</p>
+    <p>Ik haal in dit soort discussies zelf ook makkelijk drie dingen door elkaar. Hoe slim is het model? Hoe lang laat ik het zelfstandig doorwerken? En waar kan het bij? Een bijzonder dom script met de juiste rechten kan in een paar seconden meer schade aanrichten dan een briljant model dat ik een week lang op een kopie van mijn code laat puzzelen.</p>
+    <p>Natuurlijk kan er ook een fout zitten in de software waarmee ik die omgeving afscherm. Bij het <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">incident bij Hugging Face</a> wist een agent tijdens een test buiten de bedoelde omgeving te komen. En al zou OpenAI zijn <a href="https://openai.com/index/inside-the-codex-sandbox/">eigen harnas en afscherming</a> perfect op orde hebben, dan kan ik morgen nog steeds zelf een programma schrijven dat klakkeloos ieder voorgesteld commando uitvoert.</p>
+    <p>Dat maakt de waarschuwing voor controleverlies voor mij een stuk concreter. Hoe vaker de agent goed werk levert, hoe verleidelijker het wordt om ook dat laatste handmatige stapje maar te automatiseren. Zeker als ik voor de honderdste keer op ‘Goedkeuren’ klik.</p>
+  </section>
+
+  <section id="veiligere-agents">
+    <h2>Kan een slimmer model ook een veiligere agent bouwen?</h2>
+    <p>Stel dat een toekomstig AI-model zo goed kan programmeren dat het fouten vindt in mijn beveiliging die ik zelf met geen mogelijkheid had kunnen bedenken. Dan wil ik dat model eigenlijk vandaag al hebben. Ik heb nog wel wat code liggen waar het van mij eens heel goed naar mag kijken.</p>
+    <p>Neem die facturen. Ik zou een tweede model de voorgestelde wijziging kunnen laten beoordelen. Met een beetje geluk stelt het precies de vraag die ik vergeten ben te stellen. ‘Test je ergens of klant A de factuur van klant B kan opvragen?’</p>
+    <p>Het kan die test ook meteen schrijven. Als de test op de oude versie slaagt en op de snellere versie faalt, kan ik het probleem zelf reproduceren. En die test draait bij de volgende wijziging gewoon weer mee, ook als ik dan helemaal geen AI gebruik.</p>
+    <p>Ik zou nog een stap verder kunnen gaan. Waarom laat ik tijdens het werk niet een tweede model meekijken naar iedere voorgestelde actie? En een derde naar het hele verloop van de opdracht?</p>
+    <pre><code><b>while</b> not gestopt():
+    actie = uitvoerder.stel_voor(gesprek)
+    <b>if</b> not controleur.akkoord(actie, gesprek):
+        <b>break</b>
+    <b>if</b> not toezichthouder.op_koers(opdracht, gesprek, actie):
+        <b>break</b>
+    gesprek.append(voer_uit(actie))</code></pre>
+    <p>De controleur kijkt bijvoorbeeld of er vertrouwelijke gegevens in een bericht staan. De toezichthouder vraagt zich af waarom een agent die een treinreis moest uitzoeken inmiddels bezig is mijn hele adresboek door te nemen. Geen van beide hoeft zelf berichten te kunnen versturen. En misschien gebruik ik mijn slimste model wel voor het toezicht.</p>
+    <p>Drie modellen kunnen natuurlijk alle drie dezelfde fout maken. Ik zou dus ook het harnas zelf laten controleren. Welke rechten heeft de agent precies? Werkt de stopknop nog als hij op een antwoord wacht? Kunnen we voor een klein, afgebakend onderdeel zelfs wiskundig bewijzen dat een bepaalde actie onder de afgesproken voorwaarden onmogelijk is?</p>
+    <p>Ik weet niet of de verdediging uiteindelijk even snel beter wordt als het vermogen om een beveiliging te omzeilen. Maar waarom rekenen we bij het bedenken van de gevaren zo makkelijk met de intelligentie van morgen en bij het bedenken van de beveiliging met de intelligentie van vandaag?</p>
+  </section>
+
   <h2>En dat bewustzijn?</h2>
   <p>Ik heb in elk geval iets nagebouwd wat ik bij mezelf herken. De ene gedachte geeft aanleiding tot de volgende. Of het voor die agent ook ergens naar <em>voelt</em> om aan die brug te denken, kan ik aan dat berichtje niet zien.</p>
-  <p>Wat ik wel weet, is hoe ik ervoor zorg dat er geen volgende gedachte meer komt. Ik laat <code>gestopt()</code> bij de volgende controle <code>True</code> teruggeven.</p>
+  <p>Bij mijn eenvoudige voorbeeld met de brug weet ik in elk geval hoe ik die gedachtestroom onderbreek. Zodra <code>gestopt()</code> bij de volgende controle <code>True</code> teruggeeft, stelt mijn programma geen nieuwe vraag meer.</p>
   <p class="lead">En nu ik dit zo opschrijf, vraag ik me ineens af hoe je dat eigenlijk doet als je zelf wilt stoppen met nadenken.</p>
   <p>Daar ga ik nog even over nadenken.</p>
 </article>
